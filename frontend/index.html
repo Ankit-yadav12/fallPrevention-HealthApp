@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SafeGuard - Fall Detection & Prevention for Elderly Care">
+    <meta name="theme-color" content="#10b981">
+    <title>SafeGuard - Fall Detection</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%2310b981' width='192' height='192'/><text x='96' y='120' font-size='100' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>">
+    <link rel="apple-touch-icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%2310b981' width='192' height='192'/><text x='96' y='120' font-size='100' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-header">
+            <h1>SafeGuard</h1>
+            <div class="status-badge" id="statusBadge">● Standby</div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Monitoring Screen -->
+        <div class="screen active" id="monitoringScreen">
+            <div class="monitoring-content">
+                <div class="pulse-circle" id="pulseCircle"></div>
+                <div class="status-text">
+                    <h2 id="statusText">Monitoring Active</h2>
+                    <p id="subStatusText">Sensors enabled</p>
+                </div>
+
+                <div class="acceleration-display">
+                    <div class="metric">
+                        <label>Acceleration</label>
+                        <div class="value" id="accelerationValue">0.0 m/s²</div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact Display -->
+                <div class="emergency-contact-box" id="emergencyContactBox">
+                    <div class="contact-label">Emergency Contact</div>
+                    <div class="contact-info" id="contactInfo">
+                        <p style="color: #999; font-size: 14px;">Not set up</p>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="button-group">
+                    <button class="btn btn-primary" id="toggleMonitoring">
+                        <span class="icon">📡</span> Start Monitoring
+                    </button>
+                    <button class="btn btn-secondary" id="setupContactBtn">
+                        <span class="icon">👤</span> Setup Contact
+                    </button>
+                </div>
+
+                <!-- Demo Mode Section -->
+                <div class="demo-section">
+                    <h3>Demo Mode</h3>
+                    <div class="button-group">
+                        <button class="btn btn-demo" id="simulateInstability">
+                            <span class="emoji">⚠️</span> Simulate Instability
+                        </button>
+                        <button class="btn btn-demo-danger" id="simulateFall">
+                            <span class="emoji">🚨</span> Simulate Fall
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warning Screen (Instability) -->
+        <div class="screen warning-screen" id="warningScreen">
+            <div class="warning-content">
+                <div class="warning-icon">⚠️</div>
+                <h2>You seem unsteady</h2>
+                <p>Please be careful and find support nearby</p>
+
+                <div class="acceleration-display warning">
+                    <div class="metric">
+                        <label>Motion Level</label>
+                        <div class="value warning-value" id="warningAcceleration">0.0 m/s²</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="dismissWarning">
+                    I'm Safe
+                </button>
+                <button class="btn btn-secondary" id="continueFall">
+                    Continue Monitoring
+                </button>
+            </div>
+        </div>
+
+        <!-- Fall Alert Screen -->
+        <div class="screen fall-screen" id="fallScreen">
+            <div class="fall-content">
+                <div class="fall-icon">🚨</div>
+                <h2>FALL DETECTED</h2>
+                <p>Emergency alert being sent...</p>
+
+                <div class="countdown-timer">
+                    <svg class="countdown-circle" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="55" class="countdown-bg"></circle>
+                        <circle cx="60" cy="60" r="55" class="countdown-progress" id="countdownProgress"></circle>
+                    </svg>
+                    <div class="countdown-text" id="countdownText">10</div>
+                </div>
+
+                <p class="countdown-label">Cancelling in ${countdown}s</p>
+
+                <button class="btn btn-cancel" id="cancelFall">
+                    I'm Okay - Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Emergency Alert Sending -->
+        <div class="screen emergency-screen" id="emergencyScreen">
+            <div class="emergency-content">
+                <div class="emergency-header">
+                    <div class="alert-badge">🚨 EMERGENCY</div>
+                </div>
+
+                <div class="alert-steps">
+                    <div class="alert-step">
+                        <div class="step-icon complete">✓</div>
+                        <div class="step-text">
+                            <h3>Fall Detected</h3>
+                            <p id="fallTimestamp"></p>
+                        </div>
+                    </div>
+
+                    <div class="step-line"></div>
+
+                    <div class="alert-step">
+                        <div class="step-icon active" id="contactingIcon">📍</div>
+                        <div class="step-text">
+                            <h3>Location Shared</h3>
+                            <p id="locationText">Sharing your location...</p>
+                        </div>
+                    </div>
+
+                    <div class="step-line"></div>
+
+                    <div class="alert-step">
+                        <div class="step-icon" id="callingIcon">📞</div>
+                        <div class="step-text">
+                            <h3 id="callingLabel">Calling emergency contact</h3>
+                            <p id="callingText">Waiting to connect...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="emergencyDismiss">
+                    Dismiss Alert
+                </button>
+            </div>
+        </div>
+
+        <!-- Setup Emergency Contact Modal -->
+        <div class="modal" id="contactModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Setup Emergency Contact</h2>
+                    <button class="close-btn" id="closeModal">&times;</button>
+                </div>
+
+                <form id="contactForm" class="contact-form">
+                    <div class="form-group">
+                        <label for="contactName">Full Name</label>
+                        <input type="text" id="contactName" placeholder="e.g., John Doe" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactPhone">Phone Number</label>
+                        <input type="tel" id="contactPhone" placeholder="e.g., +91 98765 43210" class="form-input"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactEmail">Email (optional)</label>
+                        <input type="email" id="contactEmail" placeholder="e.g., john@example.com" class="form-input">
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Save Contact</button>
+                        <button type="button" class="btn btn-secondary" id="cancelContact">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
